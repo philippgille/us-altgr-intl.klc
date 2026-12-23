@@ -76,3 +76,16 @@ With Caps Lock on and using Right Alt, three combinations differ between Fedora 
 
 - The layout doesn't implement chained dead keys. For example, Fedora's X11 Compose table maps AltGr+Shift+/ followed by AltGr+6 and then `a` to `ẩ` (U+1EA9). The two dead keys also work in reverse order on Fedora.
 - Grave accents on `M`/`m` and acute accents on `J`/`j` are omitted. Each result needs a letter followed by a combining mark, but an ordinary MSKLC dead-key result can contain only one UTF-16 code unit.
+
+## Reference versions and checksums
+
+The initial conversion used KLFC 1.5.7. The layout and dead-key mappings were verified against the Fedora 44 packages below. The checksums cover both the downloads and the two extracted data files.
+
+| Reference | SHA-256 |
+|---|---|
+| [xkeyboard-config-2.47-1.fc44.noarch.rpm](https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xkeyboard-config-2.47-1.fc44.noarch.rpm) | `9f8656378173b895203e8ea66227b23087dd494b031b274ef88090812c257a54` |
+| [libX11-common-1.8.13-3.fc44.noarch.rpm](https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libX11-common-1.8.13-3.fc44.noarch.rpm) | `2db18bf693dfb285a17e520a4007063edb4c88b4f2ac2ed6e66ffab1e318c37d` |
+| [libxkbcommon-1.13.1-2.fc44.x86_64.rpm](https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxkbcommon-1.13.1-2.fc44.x86_64.rpm) | `9c24e901d5daffbd0b78c06af4e63a00fcfec104fea05917314d781d0d439677` |
+| [klfc-linux-amd64-v1.5.7.zip](https://github.com/39aldo39/klfc/releases/download/v1.5.7/klfc-linux-amd64-v1.5.7.zip) | `712851d448beb2301cd60f6c04a557f007eb59731fb481e41f7755b41da4f519` |
+| `xkeyboard-config`: `symbols/us` (identical to [fedora-us](./fedora-us)) | `cd38b88f81c4d37505fd4908d2bf37eedb26eb8dd80897b3120d987a97079b22` |
+| `libX11-common`: `en_US.UTF-8/Compose` | `a3077ce7fdae43776b9a485d8a9689c0bfeb0cd17348a87b7a06818e59554ea1` |
