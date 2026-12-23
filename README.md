@@ -17,7 +17,7 @@ There are various similar repositories on GitHub, but none matches the Fedora la
 
 ## Fedora's `us(altgr-intl)` layout
 
-On Fedora 44 there's the layout "English (intl., with AltGr dead keys)", a.k.a. `us(altgr-intl)` in short. I's part of the `us` layout, which is located at `/usr/share/xkeyboard-config-2/symbols/us`.
+On Fedora 44 there's the layout "English (intl., with AltGr dead keys)", a.k.a. `us(altgr-intl)` in short. It's part of the `us` layout, which is located at `/usr/share/xkeyboard-config-2/symbols/us`.
 
 I copied that full layout into this repo for future reference: [fedora-us](./fedora-us)
 
