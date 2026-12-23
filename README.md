@@ -18,3 +18,30 @@ There are various similar repositories on GitHub, but none matches the Fedora la
 On Fedora 44 there's the layout "English (intl., with AltGr dead keys)", a.k.a. `us(altgr-intl)` in short. I's part of the `us` layout, which is located at `/usr/share/xkeyboard-config-2/symbols/us`.
 
 I copied that full layout into this repo for future reference: [fedora-us](./fedora-us)
+
+## Steps for the Windows layout
+
+1. Convert `us(altgr-intl)` from [Fedora 44's layout file](./fedora-us) to KLC with [klfc 1.5.7](https://github.com/39aldo39/klfc/releases/tag/v1.5.7).
+
+   ```bash
+    podman run -i --rm \
+    docker.io/library/buildpack-deps:bookworm sh -ec '
+        export LC_ALL=C.UTF-8
+        cat > us
+        curl -fL https://github.com/39aldo39/klfc/releases/download/v1.5.7/klfc-linux-amd64-v1.5.7.zip > klfc.zip
+        unzip -p klfc.zip klfc > klfc
+        chmod +x klfc
+        ./klfc --from-xkb "us(altgr-intl)" --klc -
+    ' < fedora-us > us-altgr-intl.klc
+   ```
+
+2. Give the extra backslash key on ISO keyboards its own Windows key code so Windows can distinguish it from the regular backslash key.
+3. Make Caps Lock work for AltGr letters. For example, with Caps Lock on, AltGr+Q should type "Ä" instead of "ä".
+4. Add the standard US Ctrl mappings, key names and language settings. Use the same layout name as on Fedora.
+5. Correct the dot-below dead key (AltGr+Shift+Minus) and fill in missing combinations using the X11 `en_US.UTF-8` Compose table. This table defines what a dead key and the next key produce together, e.g. dot below followed by "a" gives "ạ".
+6. Read the corrected KLC file back with `klfc` and run two checks:
+   - Compare each key with the layout Fedora uses after applying the `us(altgr-intl)` overrides to `us(intl)`. All 196 mappings matched: 49 keys each with no modifier, Shift, AltGr and AltGr+Shift.
+   - Compare the dead-key combinations with the Compose table. All 511 combinations in the KLC file matched across 17 dead keys.
+7. Save the file as UTF-16LE with Windows line endings (CRLF) for Microsoft Keyboard Layout Creator.
+
+**Known differences:** With Caps Lock on, AltGr+S, AltGr+M and AltGr+Shift+Comma differ from the Linux reference. The layout also omits grave accents on M/m and acute accents on J/j because each result requires two Unicode characters. This is a limitation of the KLC format.
