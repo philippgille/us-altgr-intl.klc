@@ -33,7 +33,7 @@ On Fedora 44 there's the layout "English (intl., with AltGr dead keys)", a.k.a. 
 
 I copied that full layout into this repo for future reference: [fedora-us](./fedora-us)
 
-## Steps for the Windows layout
+## Steps for creating the Windows layout
 
 1. Convert `us(altgr-intl)` from [Fedora 44's layout file](./fedora-us) to KLC with [klfc 1.5.7](https://github.com/39aldo39/klfc/releases/tag/v1.5.7).
 
@@ -46,16 +46,33 @@ I copied that full layout into this repo for future reference: [fedora-us](./fed
         unzip -p klfc.zip klfc > klfc
         chmod +x klfc
         ./klfc --from-xkb "us(altgr-intl)" --klc -
-    ' < fedora-us > us-altgr-intl.klc
+    ' < fedora-us > us-altgr-intl.generated.klc
    ```
 
 2. Give the extra backslash key on ISO keyboards its own Windows key code so Windows can distinguish it from the regular backslash key.
 3. Make Caps Lock work for AltGr letters. For example, with Caps Lock on, AltGr+Q should type "Ä" instead of "ä".
-4. Add the standard US Ctrl mappings, key names and language settings. Use the same layout name as on Fedora.
-5. Correct the dot-below dead key (AltGr+Shift+Minus) and fill in missing combinations using the X11 `en_US.UTF-8` Compose table. This table defines what a dead key and the next key produce together, e.g. dot below followed by "a" gives "ạ".
-6. Read the corrected KLC file back with `klfc` and run two checks:
-   - Compare each key with the layout Fedora uses after applying the `us(altgr-intl)` overrides to `us(intl)`. All 196 mappings matched: 49 keys each with no modifier, Shift, AltGr and AltGr+Shift.
+4. Add the Space and numeric keypad Decimal keys, US Ctrl mappings for the brackets, backslash keys and Space, key names and language settings. Use the same layout name as on Fedora.
+5. Correct the dot-below dead-key identifier (AltGr+Shift+Minus, `0803` → `0323`) and change the ring-above identifier (AltGr+Shift+0, `02da` → `00b0`) to match the degree sign produced by ring above followed by Space. Use the X11 `en_US.UTF-8` Compose table to fill in missing combinations (e.g. dot below followed by `a` gives `ạ`). Remove combinations whose base character isn't directly available on this layout.
+6. Read the corrected file back with `klfc` while it's still UTF-8 and run two checks:
+   - Compare the main keyboard keys with the layout Fedora uses after applying the `us(altgr-intl)` overrides to `us(intl)`. All 196 mappings matched: 49 keys (including Space and the extra ISO key, excluding keypad Decimal) each with no modifier, Shift, AltGr and AltGr+Shift.
    - Compare the dead-key combinations with the Compose table. All 511 combinations in the KLC file matched across 17 dead keys.
-7. Save the file as UTF-16LE with Windows line endings (CRLF) for Microsoft Keyboard Layout Creator.
+7. Rename the corrected `us-altgr-intl.generated.klc` to `us-altgr-intl.klc` and save it as UTF-16LE with a byte-order mark and Windows line endings (CRLF) for MSKLC.
 
-**Known differences:** With Caps Lock on, AltGr+S, AltGr+M and AltGr+Shift+Comma differ from the Linux reference. The layout also omits grave accents on M/m and acute accents on J/j because each result requires two Unicode characters. This is a limitation of the KLC format.
+Use `klfc` only to read the corrected file in step 6. Re-exporting it with `klfc` 1.5.7 loses the AltGr Caps Lock settings on 22 keys and omits the locale name, key names, descriptions and language names.
+
+## Known differences
+
+### Caps Lock
+
+With Caps Lock on and using Right Alt, three combinations differ between Fedora 44's default `us(altgr-intl)` configuration (libxkbcommon 1.13.1) and the expected Windows behavior. The Windows results are based on the KLC settings and haven't been confirmed on Windows yet.
+
+| Keys | Fedora 44 | Windows (expected) |
+|---|---|---|
+| AltGr+S | `ẞ` (U+1E9E) | `ß` (U+00DF) |
+| AltGr+M | `Μ` (U+039C, Greek capital mu) | `µ` (U+00B5, micro sign) |
+| AltGr+Shift+Comma | `Ç` (U+00C7) | `ç` (U+00E7) |
+
+### Dead keys
+
+- The layout doesn't implement chained dead keys. For example, Fedora's X11 Compose table maps AltGr+Shift+/ followed by AltGr+6 and then `a` to `ẩ` (U+1EA9). The two dead keys also work in reverse order on Fedora.
+- Grave accents on `M`/`m` and acute accents on `J`/`j` are omitted. Each result needs a letter followed by a combining mark, but an ordinary MSKLC dead-key result can contain only one UTF-16 code unit.
