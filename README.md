@@ -56,9 +56,8 @@ I copied that full layout into this repo for future reference: [fedora-us](./fed
 6. Read the corrected file back with `klfc` while it's still UTF-8 and run two checks:
    - Compare the main keyboard keys with the layout Fedora uses after applying the `us(altgr-intl)` overrides to `us(intl)`. All 196 mappings matched: 49 keys (including Space and the extra ISO key, excluding keypad Decimal) each with no modifier, Shift, AltGr and AltGr+Shift.
    - Compare the dead-key combinations with the Compose table. All 511 combinations in the KLC file matched across 17 dead keys.
+   - *Note: Don't re-export the file - it would lose the AltGr Caps Lock settings on 22 keys and omit the locale name, key names, descriptions and language names. This step is just for running the checks.*
 7. Rename the corrected `us-altgr-intl.generated.klc` to `us-altgr-intl.klc` and save it as UTF-16LE with a byte-order mark and Windows line endings (CRLF) for MSKLC.
-
-Use `klfc` only to read the corrected file in step 6. Re-exporting it with `klfc` 1.5.7 loses the AltGr Caps Lock settings on 22 keys and omits the locale name, key names, descriptions and language names.
 
 ## Known differences
 
