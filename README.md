@@ -2,7 +2,9 @@
 
 Fedora's `us(altgr-intl)` keyboard layout for Windows
 
-![US AltGr Intl layout screenshot](fedora-us-altgr-intl.png)
+![Fedora 44 KDE US AltGr Intl layout screenshot](fedora-us-altgr-intl.png)
+
+*Keyboard preview from the KDE keyboard settings on Fedora 44, shown for a US ANSI keyboard. The layout also defines the extra key next to Left Shift on ISO keyboards.*
 
 ## Motivation
 
