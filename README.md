@@ -17,6 +17,16 @@ There are various similar repositories on GitHub, but none matches the Fedora la
 - https://github.com/Derriick/win-us-altgr-intl: For example AltGr+Shift+V is unassigned. On Fedora it types "™".
 - https://github.com/lhoangan/Win-USIntl-AltGrDeadkeys: For example neither layout assigns "®" to AltGr+V. In the French layout, AltGr+P also types "œ" instead of "ö".
 
+## Installation on Windows
+
+1. Download [us-altgr-intl.klc](./us-altgr-intl.klc) and open it in [Microsoft Keyboard Layout Creator (MSKLC) 1.4](https://www.microsoft.com/en-us/download/details.aspx?id=102134).
+2. Select **Project → Validate Keyboard** and review the results. Use **Project → Test Keyboard Layout** to try it out.
+3. Select **Project → Build DLL and Setup Package**.
+4. Run `setup.exe` from the generated folder, keeping the other files alongside it.
+5. Press **Win+Space** and select **English (intl., with AltGr dead keys)**. If it's missing, check the keyboard options for English (United States) in Windows language settings.
+
+Use **Right Alt** for AltGr. On Fedora, this layout uses Right Alt to select the third level; Ctrl+Alt isn't equivalent by default. On Windows, Ctrl+Alt can also produce AltGr characters, but applications may intercept it as a shortcut.
+
 ## Fedora's `us(altgr-intl)` layout
 
 On Fedora 44 there's the layout "English (intl., with AltGr dead keys)", a.k.a. `us(altgr-intl)` in short. It's part of the `us` layout, which is located at `/usr/share/xkeyboard-config-2/symbols/us`.
