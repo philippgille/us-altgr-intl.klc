@@ -56,7 +56,10 @@ The [Fedora README](./fedora/README.md) lists the sources and license notices an
 2. Give the extra backslash key on ISO keyboards its own Windows key code so Windows can distinguish it from the regular backslash key.
 3. Make Caps Lock work for AltGr letters. For example, with Caps Lock on, AltGr+Q should type "Ä" instead of "ä".
 4. Add the Space and numeric keypad Decimal keys, US Ctrl mappings for the brackets, backslash keys and Space, key names and language settings. Use the same layout name as on Fedora.
-5. Correct the dot-below dead-key identifier (AltGr+Shift+Minus, `0803` → `0323`) and change the ring-above identifier (AltGr+Shift+0, `02da` → `00b0`) to match the degree sign produced by ring above followed by Space. Use the X11 `en_US.UTF-8` Compose table to fill in missing combinations (e.g. dot below followed by `a` gives `ạ`). Remove combinations whose base character isn't directly available on this layout.
+5. Adjust the dead-key tables:
+   - Correct the dot-below identifier (AltGr+Shift+Minus, `0803` → `0323`) and change the ring-above identifier (AltGr+Shift+0, `02da` → `00b0`) to match the degree sign produced by ring above followed by Space.
+   - Fill in missing combinations from the Compose table (e.g. dot below followed by `a` gives `ạ`). Remove combinations whose base character isn't directly available on this layout.
+   - Put Space (`0020`) last in each `DEADKEY` table, as recommended by MSKLC's **Validation Reference**. This changes only the order of the entries.
 6. Read the corrected file back with `klfc` while it's still UTF-8 and run two checks:
    - Compare the main keyboard keys with the layout Fedora uses after applying the `us(altgr-intl)` overrides to `us(intl)`. All 196 mappings matched: 49 keys (including Space and the extra ISO key, excluding keypad Decimal) each with no modifier, Shift, AltGr and AltGr+Shift.
    - Compare the dead-key combinations with the Compose table. All 511 combinations in the KLC file matched across 17 dead keys.
@@ -67,9 +70,15 @@ The [Fedora README](./fedora/README.md) lists the sources and license notices an
 
 ### Caps Lock
 
-With Caps Lock on and using Right Alt, three combinations differ between Fedora 44's default `us(altgr-intl)` configuration (libxkbcommon 1.13.1) and the expected Windows behavior. The Windows results are based on the KLC settings and haven't been confirmed on Windows yet.
+With Caps Lock **off**, AltGr+M types `µ` and AltGr+Shift+M types `±` on both layouts.
 
-| Keys | Fedora 44 | Windows (expected) |
+With Caps Lock **on**, Fedora can capitalize individual characters. For example, AltGr+S changes from `ß` to `ẞ`, but AltGr+Shift+S still types `§` because `§` has no uppercase form.
+
+The Windows layout's AltGr Caps Lock setting can only swap the two characters already on a key or leave them as they are. Swapping works for `ä` and `Ä` on Q. On S it would give you `§` instead of `ẞ`, so this layout leaves `ß` and `§` in their usual places.
+
+These three combinations differ between Fedora 44's keyboard library (libxkbcommon 1.13.1) and the expected Windows behavior. The Windows results are based on the KLC settings and haven't been confirmed on Windows yet.
+
+| Keys with Caps Lock on | Fedora 44 | Windows (expected) |
 |---|---|---|
 | AltGr+S | `ẞ` (U+1E9E) | `ß` (U+00DF) |
 | AltGr+M | `Μ` (U+039C, Greek capital mu) | `µ` (U+00B5, micro sign) |
@@ -77,7 +86,7 @@ With Caps Lock on and using Right Alt, three combinations differ between Fedora 
 
 ### Dead keys
 
-- The layout doesn't implement chained dead keys. For example, Fedora's X11 Compose table maps AltGr+Shift+/ followed by AltGr+6 and then `a` to `ẩ` (U+1EA9). The two dead keys also work in reverse order on Fedora.
+- To keep the layout editable and buildable in MSKLC's graphical editor, it uses ordinary dead-key tables without chaining. For example, Fedora's X11 Compose table maps AltGr+Shift+/ followed by AltGr+6 and then `a` to `ẩ` (U+1EA9), with either order of the two dead keys. This layout doesn't support that sequence.
 - Grave accents on `M`/`m` and acute accents on `J`/`j` are omitted. Each result needs a letter followed by a combining mark, but an ordinary MSKLC dead-key result can contain only one UTF-16 code unit.
 
 ## Reference versions and checksums
