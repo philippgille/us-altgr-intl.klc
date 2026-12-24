@@ -62,10 +62,10 @@ Space or another key:
 
 ## 3. Caps Lock and AltGr
 
-Turn **Caps Lock on**. The Fedora 44 column shows the reference behavior
-with libxkbcommon 1.13.1. Use the Windows column to judge the test.
+Turn **Caps Lock on**. The reference column shows results from Fedora 44's
+keyboard library (libxkbcommon 1.13.1). Use the Windows column to judge the test.
 
-| Keys | Expected on Windows | Fedora 44 |
+| Keys | Expected on Windows | Fedora library test |
 |---|---|---|
 | Q | `Q` | `Q` |
 | Shift+Q | `q` | `q` |
