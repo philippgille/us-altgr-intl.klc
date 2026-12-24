@@ -31,11 +31,15 @@ Use **Right Alt** for AltGr. On Fedora, this layout uses Right Alt to select the
 
 On Fedora 44 there's the layout "English (intl., with AltGr dead keys)", a.k.a. `us(altgr-intl)` in short. It's part of the `us` layout, which is located at `/usr/share/xkeyboard-config-2/symbols/us`.
 
-I copied that full layout into this repo for future reference: [fedora-us](./fedora-us)
+[fedora/xkeyboard-config/us](./fedora/xkeyboard-config/us) contains just `us(intl)` and `us(altgr-intl)`. The latter inherits the former and overrides selected keys.
+
+The keyboard layout determines **which key starts an accent**. For example, AltGr+Apostrophe starts an acute accent. The [X11 Compose table](./fedora/libX11/Compose) determines **what happens next**: pressing `e` gives `é`, while pressing Space gives a plain apostrophe.
+
+The [Fedora README](./fedora/README.md) lists the sources and license notices and includes [commands to recreate both excerpts](./fedora/README.md#reproduce-the-excerpts) from the original Fedora files. You only need the KLC file to install the layout.
 
 ## Steps for creating the Windows layout
 
-1. Convert `us(altgr-intl)` from [Fedora 44's layout file](./fedora-us) to KLC with [klfc 1.5.7](https://github.com/39aldo39/klfc/releases/tag/v1.5.7).
+1. Convert `us(altgr-intl)` from the [Fedora 44 excerpt](./fedora/xkeyboard-config/us) to KLC with [klfc 1.5.7](https://github.com/39aldo39/klfc/releases/tag/v1.5.7).
 
    ```bash
     podman run -i --rm \
@@ -46,7 +50,7 @@ I copied that full layout into this repo for future reference: [fedora-us](./fed
         unzip -p klfc.zip klfc > klfc
         chmod +x klfc
         ./klfc --from-xkb "us(altgr-intl)" --klc -
-    ' < fedora-us > us-altgr-intl.generated.klc
+    ' < fedora/xkeyboard-config/us > us-altgr-intl.generated.klc
    ```
 
 2. Give the extra backslash key on ISO keyboards its own Windows key code so Windows can distinguish it from the regular backslash key.
@@ -78,7 +82,7 @@ With Caps Lock on and using Right Alt, three combinations differ between Fedora 
 
 ## Reference versions and checksums
 
-The initial conversion used KLFC 1.5.7. The layout and dead-key mappings were verified against the Fedora 44 packages below. The checksums cover both the downloads and the two extracted data files.
+The initial conversion used KLFC 1.5.7. The layout and dead-key mappings were verified against the Fedora 44 packages below.
 
 | Reference | SHA-256 |
 |---|---|
@@ -86,5 +90,7 @@ The initial conversion used KLFC 1.5.7. The layout and dead-key mappings were ve
 | [libX11-common-1.8.13-3.fc44.noarch.rpm](https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libX11-common-1.8.13-3.fc44.noarch.rpm) | `2db18bf693dfb285a17e520a4007063edb4c88b4f2ac2ed6e66ffab1e318c37d` |
 | [libxkbcommon-1.13.1-2.fc44.x86_64.rpm](https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxkbcommon-1.13.1-2.fc44.x86_64.rpm) | `9c24e901d5daffbd0b78c06af4e63a00fcfec104fea05917314d781d0d439677` |
 | [klfc-linux-amd64-v1.5.7.zip](https://github.com/39aldo39/klfc/releases/download/v1.5.7/klfc-linux-amd64-v1.5.7.zip) | `712851d448beb2301cd60f6c04a557f007eb59731fb481e41f7755b41da4f519` |
-| `xkeyboard-config`: `symbols/us` (identical to [fedora-us](./fedora-us)) | `cd38b88f81c4d37505fd4908d2bf37eedb26eb8dd80897b3120d987a97079b22` |
-| `libX11-common`: `en_US.UTF-8/Compose` | `a3077ce7fdae43776b9a485d8a9689c0bfeb0cd17348a87b7a06818e59554ea1` |
+| `xkeyboard-config`: full `symbols/us` before extraction | `cd38b88f81c4d37505fd4908d2bf37eedb26eb8dd80897b3120d987a97079b22` |
+| [fedora/xkeyboard-config/us](./fedora/xkeyboard-config/us) (excerpt used by KLFC) | `56af02255c6816d799b5623e17a43a0a49ca54aa986cacb931a25aadc192f8d4` |
+| `libX11-common`: full `en_US.UTF-8/Compose` before extraction | `a3077ce7fdae43776b9a485d8a9689c0bfeb0cd17348a87b7a06818e59554ea1` |
+| [fedora/libX11/Compose](./fedora/libX11/Compose) (rules starting with the layout's 17 dead keys) | `04a6dfb66db2faab3057a50eca550d7b1d88da5471eddfa4c8662184219e9c5d` |
