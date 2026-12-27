@@ -30,6 +30,7 @@ See the [Windows test plan](./test.md) for expected results and the
 - [Windows keyboard tables](#windows-keyboard-tables)
 - [Microsoft Keyboard Layout Creator](#microsoft-keyboard-layout-creator)
   - [Extract the MSKLC help without installing](#extract-the-msklc-help-without-installing)
+  - [Testing Windows in virt-manager on Fedora 44](#testing-windows-in-virt-manager-on-fedora-44)
 - [Evidence from compiled layouts](#evidence-from-compiled-layouts)
 - [Provenance and license sources](#provenance-and-license-sources)
 
@@ -841,6 +842,57 @@ are later stages. All of these stages remain unverified for this project.
 The [manual test plan](./test.md) distinguishes expected output from cases
 to observe, such as unsupported dead-key sequences, shortcut interception
 and modified keypad keys.
+
+### Testing Windows in virt-manager on Fedora 44
+
+#### Windows 11 installation media
+
+For an x86-64 virtual machine (VM), choose one of Microsoft's x64 ISO images:
+
+- [Windows 11 Enterprise evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise):
+  Microsoft offers a 90-day evaluation for IT professionals evaluating Windows
+  for their organization. Register and [download the Enterprise ISO](https://www.microsoft.com/en-us/evalcenter/download-windows-11-enterprise).
+  Microsoft requires sign-in with a Microsoft account and activation, but
+  no product key. Without activation or after expiry, Windows shuts down hourly.
+- [Standard Windows 11 ISO](https://www.microsoft.com/en-us/software-download/windows11):
+  choose the multi-edition disk image for x64 devices if you have a license
+  for the Windows edition you plan to run in the VM.
+
+#### VM and keyboard settings
+
+In virt-manager, select the ISO as local installation media and check the
+[Windows 11 VM requirements](https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements#virtual-machine-support):
+at least two virtual processors, 4 GB of memory and 64 GB of disk space.
+Select UEFI firmware with Secure Boot support and enable an emulated
+Trusted Platform Module (TPM) 2.0. Use the **SPICE** display for the keyboard checks below.
+Inside Windows, follow the [validation, build and installation steps](./test.md#1-validate-build-and-install).
+
+For ordinary typing in the local SPICE console on Wayland, spice-gtk 0.42
+[maps hardware keycodes to scan codes](https://gitlab.freedesktop.org/spice/spice-gtk/-/blob/v0.42/src/vncdisplaykeymap.c#L219-225)
+and sends [key presses and releases](https://gitlab.freedesktop.org/spice/spice-gtk/-/blob/v0.42/src/spice-widget.c#L1774-1879).
+Windows applies the guest layout. To check this in Notepad, keep Fedora on
+plain US and switch only Windows between US and the installed layout.
+With Caps Lock off, Right Alt+Q should produce `ä` only on the latter.
+
+- Before the [Ctrl+Alt comparison](./test.md#3-caps-lock-and-altgr), open
+  **Edit → Preferences → Console → Grab keys** in virt-manager. The
+  [default in version 5.1.0](https://github.com/virt-manager/virt-manager/blob/v5.1.0/virtManager/config.py#L328-L333)
+  is **Left Ctrl+Left Alt**, so the combination under test can
+  [release captured input](https://gitlab.freedesktop.org/spice/spice-gtk/-/blob/v0.42/src/spice-widget.c#L1746-1766).
+  Choose a shortcut outside the test plan, such as **Ctrl+Alt+G**. Hold the new
+  combination while [clicking OK](https://github.com/virt-manager/virt-manager/blob/v5.1.0/virtManager/preferences.py#L336-L370).
+- Check Caps Lock and Num Lock inside Windows after switching focus.
+  spice-gtk enables [lock synchronization](https://gitlab.freedesktop.org/spice/spice-gtk/-/blob/v0.42/src/spice-gtk-session.c#L473-488)
+  by default and [requests it on focus gain](https://gitlab.freedesktop.org/spice/spice-gtk/-/blob/v0.42/src/spice-widget.c#L1972-2001).
+- If a key combination fails, repeat it with the same keyboard and Windows
+  layout using **Add Hardware → USB Host Device**. This [direct assignment](https://libvirt.org/formatdomain.html#host-device-assignment)
+  bypasses the viewer entirely, unlike [SPICE USB redirection](https://www.spice-space.org/usbredir.html).
+  Use a spare keyboard because Fedora cannot use it while Windows has it.
+  If the combination works only with direct assignment, investigate host
+  shortcuts and console forwarding before changing the KLC.
+
+These are source-based precautions. The installed layout has not yet been
+tested in a Windows virtual machine.
 
 ## Evidence from compiled layouts
 
