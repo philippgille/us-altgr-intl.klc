@@ -60,11 +60,39 @@ The [Fedora README](./fedora/README.md) lists the sources and license notices an
    - Correct the dot-below identifier (AltGr+Shift+Minus, `0803` → `0323`) and change the ring-above identifier (AltGr+Shift+0, `02da` → `00b0`) to match the degree sign produced by ring above followed by Space.
    - Fill in missing combinations from the Compose table (e.g. dot below followed by `a` gives `ạ`). Remove combinations whose base character isn't directly available on this layout.
    - Put Space (`0020`) last in each `DEADKEY` table, as recommended by MSKLC's **Validation Reference**. This changes only the order of the entries.
-6. Read the corrected file back with `klfc` while it's still UTF-8 and run two checks:
-   - Compare the main keyboard keys with the layout Fedora uses after applying the `us(altgr-intl)` overrides to `us(intl)`. All 196 mappings matched: 49 keys (including Space and the extra ISO key, excluding keypad Decimal) each with no modifier, Shift, AltGr and AltGr+Shift.
-   - Compare the dead-key combinations with the Compose table. All 511 combinations in the KLC file matched across 17 dead keys.
-   - *Note: Don't re-export the file - it would lose the AltGr Caps Lock settings on 22 keys and omit the locale name, key names, descriptions and language names. This step is just for running the checks.*
-7. Rename the corrected `us-altgr-intl.generated.klc` to `us-altgr-intl.klc` and save it as UTF-16LE with a byte-order mark and Windows line endings (CRLF) for MSKLC.
+6. Rename the corrected `us-altgr-intl.generated.klc` to `us-altgr-intl.klc` and save it as UTF-16LE with a byte-order mark and Windows line endings (CRLF) for MSKLC.
+7. [Run the tests](#testing) on the finished KLC.
+
+## Testing
+
+You only need Podman on the host. Run this in Bash from the repository root:
+
+```bash
+podman run --rm \
+    -v "$PWD:/app:ro,z" \
+    -w /app \
+    ghcr.io/astral-sh/uv:python3.13-trixie \
+    bash -ec '
+        apt-get update
+        apt-get install -y --no-install-recommends libarchive-tools libxkbcommon-dev
+        uv run --with xkbcommon==0.8 python tests/run.py
+    '
+```
+
+`--rm` removes the container after the run. `-v` mounts the checkout at `/app` read-only (`ro`); `z` relabels it for shared container access on SELinux hosts. `-w` sets the working directory. Bash runs the script (`-c`) and stops on errors (`-e`). `-y` confirms installation and `--no-install-recommends` skips optional packages. `--with` installs the pinned Python bindings in a temporary environment.
+
+Debian's `libxkbcommon-dev` supplies the headers to build the Python bindings. The tests themselves use **Fedora 44's libxkbcommon 1.13.1** for both the keyboard and Compose comparisons.
+
+The [test runner](./tests/run.py) downloads the [four Fedora RPMs](#reference-versions-and-checksums), verifies their SHA-256 checksums and extracts them in a temporary directory. It checks the full reference files and both repository excerpts, then [reads the KLC directly](./tests/validate.py). No desktop, physical keyboard or KLFC installation is needed.
+
+A passing run reports:
+
+- **196/196** matches with Caps Lock off and **193/196** with it on, for each Num Lock state. This covers 49 keys (including Space and the extra ISO key) with no modifier, Shift, AltGr and AltGr+Shift. Only the [three exact differences](#caps-lock) are accepted. Keypad Decimal is checked separately in eight states.
+- **675** reachable sequences shared by both Compose tables. All **511 pairs** across 17 dead keys match. The [four longer results and 160 chains](#dead-keys) are reported separately.
+
+The command exits with a nonzero status on failure. It checks the source and predicts Windows output. Use the [manual tests](./test.md) to check MSKLC and the installed layout.
+
+To reuse downloaded RPMs, put all four in a `packages` directory in the checkout and append `--packages /app/packages` to `tests/run.py` in the command above. This skips the Fedora downloads. If a mirror no longer carries a build, use the same build from a Fedora archive.
 
 ## Known differences
 
@@ -98,6 +126,7 @@ The initial conversion used KLFC 1.5.7. The layout and dead-key mappings were ve
 | [xkeyboard-config-2.47-1.fc44.noarch.rpm](https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xkeyboard-config-2.47-1.fc44.noarch.rpm) | `9f8656378173b895203e8ea66227b23087dd494b031b274ef88090812c257a54` |
 | [libX11-common-1.8.13-3.fc44.noarch.rpm](https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libX11-common-1.8.13-3.fc44.noarch.rpm) | `2db18bf693dfb285a17e520a4007063edb4c88b4f2ac2ed6e66ffab1e318c37d` |
 | [libxkbcommon-1.13.1-2.fc44.x86_64.rpm](https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxkbcommon-1.13.1-2.fc44.x86_64.rpm) | `9c24e901d5daffbd0b78c06af4e63a00fcfec104fea05917314d781d0d439677` |
+| [libxkbcommon-utils-1.13.1-2.fc44.x86_64.rpm](https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxkbcommon-utils-1.13.1-2.fc44.x86_64.rpm) | `3ab6efc8ac9e3ea101c38e4e4ce75fb4fe65d361204e87bd4fd7da0c58e27bc1` |
 | [klfc-linux-amd64-v1.5.7.zip](https://github.com/39aldo39/klfc/releases/download/v1.5.7/klfc-linux-amd64-v1.5.7.zip) | `712851d448beb2301cd60f6c04a557f007eb59731fb481e41f7755b41da4f519` |
 | `xkeyboard-config`: full `symbols/us` before extraction | `cd38b88f81c4d37505fd4908d2bf37eedb26eb8dd80897b3120d987a97079b22` |
 | [fedora/xkeyboard-config/us](./fedora/xkeyboard-config/us) (excerpt used by KLFC) | `56af02255c6816d799b5623e17a43a0a49ca54aa986cacb931a25aadc192f8d4` |
