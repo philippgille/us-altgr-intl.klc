@@ -37,6 +37,8 @@ The keyboard layout determines **which key starts an accent**. For example, AltG
 
 The [Fedora README](./fedora/README.md) lists the sources and license notices and includes [commands to recreate both excerpts](./fedora/README.md#reproduce-the-excerpts) from the original Fedora files. You only need the KLC file to install the layout.
 
+The [knowledge base](./KNOWLEDGE.md) explains how we compared the layouts, why some Windows mappings differ and how to reproduce the findings.
+
 ## Steps for creating the Windows layout
 
 1. Convert `us(altgr-intl)` from the [Fedora 44 excerpt](./fedora/xkeyboard-config/us) to KLC with [klfc 1.5.7](https://github.com/39aldo39/klfc/releases/tag/v1.5.7).
